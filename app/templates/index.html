@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>全球即時天氣查詢</h1>
+  <p class="subtitle">
+    自帶 OpenWeatherMap API Key（BYOK）即可查詢即時天氣與 5 日預報，並可產生免 Key 瀏覽的公開分享連結。
+  </p>
+</section>
+
+<section class="card key-card">
+  <div class="card-header">
+    <h2>1. 設定你的 OpenWeatherMap API Key</h2>
+    <span id="key-status" class="status-pill status-empty">未設定 Key</span>
+  </div>
+  <div class="key-row">
+    <input
+      id="api-key-input"
+      type="password"
+      class="input"
+      placeholder="貼上你的 OpenWeatherMap API Key"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button type="button" id="toggle-key-btn" class="btn btn-secondary">顯示</button>
+    <button type="button" id="save-key-btn" class="btn btn-primary">套用 Key</button>
+    <button type="button" id="clear-key-btn" class="btn btn-ghost">清除</button>
+  </div>
+  <div class="key-options">
+    <label class="checkbox-label">
+      <input type="checkbox" id="remember-key-checkbox" />
+      記住在此裝置（改存於 <code>localStorage</code>；未勾選時關閉分頁即自動清除）
+    </label>
+    <a href="https://home.openweathermap.org/api_keys" target="_blank" rel="noopener noreferrer" class="helper-link">
+      前往取得免費 API Key →
+    </a>
+  </div>
+</section>
+
+<section class="card search-card">
+  <h2>2. 搜尋城市天氣</h2>
+  <form
+    id="weather-form"
+    hx-post="/partials/weather"
+    hx-target="#weather-result"
+    hx-swap="innerHTML"
+    hx-indicator="#search-loading"
+  >
+    <div class="search-grid">
+      <input
+        id="city-input"
+        name="city"
+        type="text"
+        class="input"
+        placeholder="輸入城市名稱，例如：Taipei、Tokyo、London、New York"
+        maxlength="80"
+        required
+      />
+      <select name="units" class="select" aria-label="溫度單位">
+        <option value="metric" selected>攝氏 (°C)</option>
+        <option value="imperial">華氏 (°F)</option>
+      </select>
+      <select name="lang" class="select" aria-label="語言">
+        <option value="zh_tw" selected>繁體中文</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+      <button type="submit" class="btn btn-primary">查詢天氣</button>
+    </div>
+  </form>
+
+  <div class="quick-cities">
+    <span class="quick-label">快速試查：</span>
+    {% for sample in ["Taipei", "Tokyo", "Seoul", "London", "New York"] %}
+      <button type="button" class="chip" data-city="{{ sample }}">{{ sample }}</button>
+    {% endfor %}
+  </div>
+
+  {% if db_enabled and recent_cities %}
+    <div class="recent-cache">
+      <div class="recent-title">近期快取城市（{{ cache_ttl_minutes }} 分鐘內免消耗 API 額度）</div>
+      <div class="quick-cities">
+        {% for item in recent_cities %}
+          <button type="button" class="chip chip-cached" data-city="{{ item.city_name }}">
+            <span>{{ item.emoji or "🌡️" }}</span>
+            <span>{{ item.city_name }}{% if item.country_code %}, {{ item.country_code }}{% endif %}</span>
+            {% if item.temp %}<strong>{{ item.temp }}{{ item.temp_unit or "" }}</strong>{% endif %}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+  {% elif not db_enabled %}
+    <p class="notice-inline">
+      目前未連線 Neon Postgres（<code>DATABASE_URL</code> 未設定）：即時查詢可正常使用，快取與分享快照功能將在連線資料庫後自動啟用。
+    </p>
+  {% endif %}
+</section>
+
+<div id="search-loading" class="htmx-indicator loading-bar">
+  <span class="spinner" aria-hidden="true"></span>
+  正在向天氣服務查詢資料...
+</div>
+
+<section id="weather-result" aria-live="polite"></section>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}{{ weather.city_name }} 天氣快照 — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="snapshot-banner">
+  <span>📌 這是一份公開唯讀天氣快照（免 API Key 即可瀏覽）</span>
+  <span class="snapshot-dates">建立於 {{ snapshot.created_at }} · 保存至 {{ snapshot.expires_at }}</span>
+</div>
+
+<article class="card weather-card">
+  <div class="weather-top">
+    <div>
+      <div class="weather-location">
+        <h2>
+          {{ weather.city_name }}{% if weather.country_code %}<span class="country-tag">{{ weather.country_code }}</span>{% endif %}
+        </h2>
+        <p class="weather-meta">觀測時間：{{ weather.observed_at }}</p>
+      </div>
+      <div class="weather-temp-row">
+        <span class="weather-emoji" aria-hidden="true">{{ weather.emoji }}</span>
+        <span class="weather-temp">{{ weather.temp }}{{ weather.temp_unit }}</span>
+        <div class="weather-desc-block">
+          <span class="weather-desc">{{ weather.description }}</span>
+          <span class="weather-range">體感 {{ weather.feels_like }}{{ weather.temp_unit }} · {{ weather.temp_min }} / {{ weather.temp_max }}{{ weather.temp_unit }}</span>
+        </div>
+      </div>
+    </div>
+    <span class="status-pill status-cache">快照分享</span>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-item">
+      <span class="stat-label">濕度</span>
+      <span class="stat-value">{{ weather.humidity }}%</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">風速</span>
+      <span class="stat-value">{{ weather.wind_speed }} {{ weather.wind_unit }}</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">氣壓</span>
+      <span class="stat-value">{{ weather.pressure }} hPa</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">雲量</span>
+      <span class="stat-value">{{ weather.clouds }}%</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">能見度</span>
+      <span class="stat-value">{% if weather.visibility_km is not none %}{{ weather.visibility_km }} km{% else %}--{% endif %}</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">日出 / 日落</span>
+      <span class="stat-value">{{ weather.sunrise }} / {{ weather.sunset }}</span>
+    </div>
+  </div>
+
+  {% if weather.forecast %}
+    <div class="forecast-section">
+      <h3>未來 5 日預報摘要</h3>
+      <div class="forecast-grid">
+        {% for day in weather.forecast %}
+          <div class="forecast-item">
+            <div class="forecast-date">{{ day.date }}</div>
+            <div class="forecast-emoji" aria-hidden="true">{{ day.emoji }}</div>
+            <div class="forecast-desc">{{ day.description }}</div>
+            <div class="forecast-temp">
+              {% if day.temp_max is not none %}{{ day.temp_max }}{% else %}--{% endif %} /
+              {% if day.temp_min is not none %}{{ day.temp_min }}{% else %}--{% endif %}{{ weather.temp_unit }}
+            </div>
+            <div class="forecast-pop">降雨機率 {{ day.pop }}%</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="snapshot-actions">
+    <a href="/" class="btn btn-primary">回到首頁查詢即時天氣</a>
+  </div>
+</article>
+{% endblock %}

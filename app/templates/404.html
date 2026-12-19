@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}找不到頁面 — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card not-found-card">
+  <div class="not-found-code">404</div>
+  <h1>找不到頁面</h1>
+  <p>{{ message }}</p>
+  <a href="/" class="btn btn-primary">返回首頁</a>
+</section>
+{% endblock %}
